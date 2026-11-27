@@ -147,5 +147,7 @@
 /* Documentation annotations. */
 #define AR_PUBLIC
 #define AR_PRIVATE
+#define AR_BORROWED
+#define AR_OWNED
 
 #endif /* AR_ATTRIBUTES_H_ */
