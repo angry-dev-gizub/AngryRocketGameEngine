@@ -32,11 +32,24 @@
 /** Allocator error domain. */
 #define AR_ERROR_DOMAIN_ALLOCATOR ((uint8_t)1U)
 
-/** @brief Packed allocator-domain error values. */
+/** Packed allocator-domain error values. */
 #define AR_ERROR_ALLOCATOR_OUT_OF_MEMORY     AR_ERROR_PACK(AR_ERROR_LAYER_PLATFORM, AR_ERROR_SOURCE_COMMON, AR_ERROR_DOMAIN_ALLOCATOR, AR_ERROR_SEVERITY_ERROR, 1U)
 #define AR_ERROR_ALLOCATOR_INVALID_ALLOCATOR AR_ERROR_PACK(AR_ERROR_LAYER_PLATFORM, AR_ERROR_SOURCE_COMMON, AR_ERROR_DOMAIN_ALLOCATOR, AR_ERROR_SEVERITY_ERROR, 2U)
 #define AR_ERROR_ALLOCATOR_INVALID_ALIGNMENT AR_ERROR_PACK(AR_ERROR_LAYER_PLATFORM, AR_ERROR_SOURCE_COMMON, AR_ERROR_DOMAIN_ALLOCATOR, AR_ERROR_SEVERITY_ERROR, 3U)
 #define AR_ERROR_ALLOCATOR_SIZE_OVERFLOW     AR_ERROR_PACK(AR_ERROR_LAYER_PLATFORM, AR_ERROR_SOURCE_COMMON, AR_ERROR_DOMAIN_ALLOCATOR, AR_ERROR_SEVERITY_ERROR, 4U)
+
+/** Optional allocator capabilities. Basic allocation is mandatory. */
+#define AR_ALLOCATOR_CAPABILITY_ALLOCATE            (1U << 0U)
+#define AR_ALLOCATOR_CAPABILITY_ZERO_ALLOCATE       (1U << 1U)
+#define AR_ALLOCATOR_CAPABILITY_REALLOCATE          (1U << 2U)
+#define AR_ALLOCATOR_CAPABILITY_ALIGN_ALLOCATE      (1U << 3U)
+#define AR_ALLOCATOR_CAPABILITY_ALIGN_ZERO_ALLOCATE (1U << 4U)
+#define AR_ALLOCATOR_CAPABILITY_ALIGN_REALLOCATE    (1U << 5U)
+#define AR_ALLOCATOR_CAPABILITY_ADVANCED_REALLOCATE (1U << 6U)
+#define AR_ALLOCATOR_CAPABILITY_DEALLOCATE          (1U << 7U)
+#define AR_ALLOCATOR_CAPABILITY_ALIGN_DEALLOCATE    (1U << 8U)
+#define AR_ALLOCATOR_CAPABILITY_SAFE_DEALLOCATE     (1U << 9U)
+#define AR_ALLOCATOR_CAPABILITY_CLEAR               (1U << 10U)
 
 AR_EXTERN_C_BEGIN
 
@@ -44,6 +57,9 @@ AR_EXTERN_C_BEGIN
 typedef struct ARAllocatorDesc_t ARAllocatorDesc;
 typedef struct ARAllocatorInterface_t ARAllocatorInterface;
 typedef struct ARAllocator_t ARAllocator;
+
+/** @brief Optional allocator capabilities flags. */
+typedef uint32_t ARAllocatorCapabilityFlags;
 
 /**
  * @brief Ordinary allocation callback.
@@ -292,6 +308,8 @@ struct ARAllocator_t
 
 AR_API ARResult ar_allocator_init(ARAllocator* out_allocator, const ARAllocatorDesc* desc);
 AR_API bool ar_allocator_is_valid(const ARAllocator* allocator);
+AR_API bool ar_allocator_is_advanced(const ARAllocator* allocator);
+AR_API bool ar_allocator_has_capabilities(const ARAllocator* allocator, ARAllocatorCapabilityFlags capabilities);
 AR_API void* ar_allocator_get_ctx(const ARAllocator* allocator);
 AR_API ARResult ar_allocator_allocate(const ARAllocator* allocator, void** out_ptr, size_t size);
 AR_API ARResult ar_allocator_allocate_array(const ARAllocator* allocator, void** out_ptr, size_t item_count, size_t item_size);
