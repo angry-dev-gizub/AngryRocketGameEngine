@@ -48,8 +48,7 @@
 #define AR_ALLOCATOR_CAPABILITY_ADVANCED_REALLOCATE (1U << 6U)
 #define AR_ALLOCATOR_CAPABILITY_DEALLOCATE          (1U << 7U)
 #define AR_ALLOCATOR_CAPABILITY_ALIGN_DEALLOCATE    (1U << 8U)
-#define AR_ALLOCATOR_CAPABILITY_SAFE_DEALLOCATE     (1U << 9U)
-#define AR_ALLOCATOR_CAPABILITY_CLEAR               (1U << 10U)
+#define AR_ALLOCATOR_CAPABILITY_CLEAR               (1U << 9U)
 
 AR_EXTERN_C_BEGIN
 
@@ -250,19 +249,6 @@ typedef void (*ARFreeFn)(void* context, void* ptr);
 typedef void (*ARAlignFreeFn)(void* context, void* ptr);
 
 /**
- * @brief Optional safe release callback that nullifies the caller's pointer.
- *
- * @param[in,out] context Strategy context; NULL handling is strategy-specific.
- * @param[in,out] ptr Address of the allocation pointer to release, or NULL.
- *
- * @post ptr == NULL or *ptr == NULL is a safe no-op.
- * @post When *ptr != NULL, the allocation is released and *ptr is set to NULL.
- * @attention If non-NULL, *ptr must identify a live allocation compatible with
- *            this allocator's ordinary release operation.
- */
-typedef void (*ARSafeFreeFn)(void* context, void** ptr);
-
-/**
  * @brief Optional bulk release/reset callback, useful for arena strategies.
  *
  * @param[in,out] context Strategy context; NULL handling is strategy-specific.
@@ -285,7 +271,6 @@ struct ARAllocatorInterface_t
     AR_PUBLIC ARAlignReallocFn align_reallocate;
     AR_PUBLIC ARAdvancedReallocFn advanced_reallocate;
     AR_PUBLIC ARAlignFreeFn align_deallocate;
-    AR_PUBLIC ARSafeFreeFn safe_deallocate;
 };
 
 struct ARAllocatorDesc_t
