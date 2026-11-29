@@ -289,13 +289,16 @@ struct ARAllocator_t
 {
     AR_PRIVATE AR_BORROWED void* context;
     AR_PRIVATE ARAllocatorInterface vtable;
+    AR_PRIVATE ARAllocatorCapabilityFlags capabilities;
 };
 
 AR_API ARResult ar_allocator_init(ARAllocator* out_allocator, const ARAllocatorDesc* desc);
+
 AR_API bool ar_allocator_is_valid(const ARAllocator* allocator);
 AR_API bool ar_allocator_is_advanced(const ARAllocator* allocator);
 AR_API bool ar_allocator_has_capabilities(const ARAllocator* allocator, ARAllocatorCapabilityFlags capabilities);
 AR_API void* ar_allocator_get_ctx(const ARAllocator* allocator);
+
 AR_API ARResult ar_allocator_allocate(const ARAllocator* allocator, void** out_ptr, size_t size);
 AR_API ARResult ar_allocator_allocate_array(const ARAllocator* allocator, void** out_ptr, size_t item_count, size_t item_size);
 AR_API ARResult ar_allocator_zero_allocate(const ARAllocator* allocator, void** out_ptr, size_t size);

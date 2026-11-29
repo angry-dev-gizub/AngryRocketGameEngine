@@ -6,6 +6,7 @@ add_library(
     STATIC
     assertion.c
     result.c
+    memory/allocator.c
 )
 
 target_include_directories(
