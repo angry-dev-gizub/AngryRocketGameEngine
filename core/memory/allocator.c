@@ -45,6 +45,38 @@ static bool ar_allocator_desc_is_valid(const ARAllocatorDesc* desc)
     return true;
 }
 
+static ARAllocatorCapabilityFlags ar_allocator_desc_get_capabilities(const ARAllocatorDesc* desc)
+{
+    if(!desc)
+        return (ARAllocatorCapabilityFlags)0;
+
+    ARAllocatorCapabilityFlags caps = 0;
+    const ARAllocatorInterface* iface = &desc->vtable;
+
+    if(iface->allocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_ALLOCATE;
+    if(iface->zero_allocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_ZERO_ALLOCATE;
+    if(iface->reallocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_REALLOCATE;
+    if(iface->deallocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_DEALLOCATE;
+    if(iface->clear)
+        caps |= AR_ALLOCATOR_CAPABILITY_CLEAR;
+    if(iface->align_allocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_ALIGN_ALLOCATE;
+    if(iface->align_zero_allocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_ALIGN_ZERO_ALLOCATE;
+    if(iface->align_reallocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_ALIGN_REALLOCATE;
+    if(iface->advanced_reallocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_ADVANCED_REALLOCATE;
+    if(iface->align_deallocate)
+        caps |= AR_ALLOCATOR_CAPABILITY_ALIGN_DEALLOCATE;
+
+    return caps;
+}
+
 ARResult ar_allocator_init(ARAllocator* out_allocator, const ARAllocatorDesc* desc)
 {
     AR_ASSERT(out_allocator);
@@ -58,9 +90,12 @@ ARResult ar_allocator_init(ARAllocator* out_allocator, const ARAllocatorDesc* de
     if(!ar_allocator_desc_is_valid(desc))
         return ar_result_failure(AR_ERROR_INVALID_DESCRIPTOR);
 
+    ARAllocatorCapabilityFlags flags = ar_allocator_desc_get_capabilities(desc);
+
     ARAllocator allocator = {
-        .context = desc->context,
-        .vtable  = desc->vtable,
+        .context      = desc->context,
+        .vtable       = desc->vtable,
+        .capabilities = flags,
     };
 
     *out_allocator = allocator;
