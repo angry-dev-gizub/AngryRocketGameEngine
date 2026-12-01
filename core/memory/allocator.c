@@ -193,10 +193,52 @@ ARResult ar_allocator_align_zero_allocate(const ARAllocator* allocator, void** o
 
 ARResult ar_allocator_align_reallocate(const ARAllocator* allocator, void** out_ptr, void* old_ptr, size_t alignment, size_t new_size);
 
-void ar_allocator_deallocate(const ARAllocator* allocator, void* ptr);
+void ar_allocator_deallocate(const ARAllocator* allocator, void* ptr)
+{
+    AR_ASSERT(allocator);
 
-void ar_allocator_safe_deallocate(const ARAllocator* allocator, void** ptr);
+    if(!ptr)
+        return;
 
-void ar_allocator_align_deallocate(const ARAllocator* allocator, void* ptr);
+    if(!allocator->vtable.deallocate)
+        return;
 
-void ar_allocator_clear(const ARAllocator* allocator);
+    allocator->vtable.deallocate(allocator->context, ptr);
+}
+
+void ar_allocator_safe_deallocate(const ARAllocator* allocator, void** ptr)
+{
+    AR_ASSERT(allocator && ptr);
+
+    if(!*ptr)
+        return;
+
+    if(!allocator->vtable.deallocate)
+        return;
+
+    allocator->vtable.deallocate(allocator->context, *ptr);
+    *ptr = NULL;
+}
+
+void ar_allocator_align_deallocate(const ARAllocator* allocator, void* ptr)
+{
+    AR_ASSERT(allocator);
+
+    if(!ptr)
+        return;
+
+    if(!allocator->vtable.align_deallocate)
+        return;
+
+    allocator->vtable.align_deallocate(allocator->context, ptr);
+}
+
+void ar_allocator_clear(const ARAllocator* allocator)
+{
+    AR_ASSERT(allocator);
+
+    if(!allocator->vtable.clear)
+        return;
+
+    allocator->vtable.clear(allocator->context);
+}
