@@ -219,11 +219,35 @@ ARResult ar_allocator_zero_allocate(const ARAllocator* allocator, void** out_ptr
     return allocator->vtable.zero_allocate(allocator->context, out_ptr, size);
 }
 
-ARResult ar_allocator_reallocate(const ARAllocator* allocator, void** out_ptr, void* old_ptr, size_t new_size);
+ARResult ar_allocator_reallocate(const ARAllocator* allocator, void** out_ptr, void* old_ptr, size_t new_size)
+{
+    AR_ASSERT(allocator && out_ptr);
+    AR_ASSERT(old_ptr && new_size != 0);
+
+    *out_ptr = NULL;
+
+    if(!allocator->vtable.reallocate)
+        return ar_result_failure(AR_ERROR_UNSUPPORTED_OPERATION);
+
+    return allocator->vtable.reallocate(allocator->context, out_ptr, old_ptr, new_size);
+}
 
 ARResult ar_allocator_advanced_reallocate(const ARAllocator* allocator, void** out_ptr, void* old_ptr, size_t old_size, size_t new_size);
 
-ARResult ar_allocator_align_allocate(const ARAllocator* allocator, void** out_ptr, size_t alignment, size_t size);
+ARResult ar_allocator_align_allocate(const ARAllocator* allocator, void** out_ptr, size_t alignment, size_t size)
+{
+    AR_ASSERT(allocator && out_ptr);
+    AR_ASSERT(alignment & (alignment - 1) == 0); // power of 2
+
+    *out_ptr = NULL;
+    if(size == 0)
+        return ar_result_success();
+
+    if(!allocator->vtable.align_allocate)
+        return ar_result_failure(AR_ERROR_UNSUPPORTED_OPERATION);
+
+    return allocator->vtable.align_allocate(allocator->context, out_ptr, alignment, size);
+}
 
 ARResult ar_allocator_align_zero_allocate(const ARAllocator* allocator, void** out_ptr, size_t alignment, size_t size);
 
