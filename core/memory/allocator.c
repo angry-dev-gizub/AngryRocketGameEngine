@@ -5,6 +5,7 @@
  * See the LICENCE file in the project root for license information.
  */
 
+#include <string.h>
 #include "allocator.h"
 
 static bool ar_allocator_desc_is_valid(const ARAllocatorDesc* desc)
@@ -179,9 +180,44 @@ ARResult ar_allocator_allocate(const ARAllocator* allocator, void** out_ptr, siz
     return allocator->vtable.allocate(allocator->context, out_ptr, size);
 }
 
-ARResult ar_allocator_allocate_array(const ARAllocator* allocator, void** out_ptr, size_t item_count, size_t item_size);
+ARResult ar_allocator_allocate_array(const ARAllocator* allocator, void** out_ptr, size_t item_count, size_t item_size)
+{
+    AR_ASSERT(allocator && out_ptr);
 
-ARResult ar_allocator_zero_allocate(const ARAllocator* allocator, void** out_ptr, size_t size);
+    *out_ptr = NULL;
+    if(item_count == 0 || item_size == 0)
+        return ar_result_success();
+
+    if(item_count > SIZE_MAX / item_size)
+        return ar_result_failure(AR_ERROR_ALLOCATOR_SIZE_OVERFLOW);
+
+    size_t alloc_size = item_count * item_size;
+
+    if(allocator->vtable.zero_allocate)
+        return ar_allocator_zero_allocate(allocator, out_ptr, alloc_size);
+
+    if(!allocator->vtable.allocate)
+        return ar_result_failure(AR_ERROR_UNSUPPORTED_OPERATION);
+
+    ARResult result = allocator->vtable.allocate(allocator->context, out_ptr, alloc_size);
+    memset(*out_ptr, 0, alloc_size);
+
+    return result;
+}
+
+ARResult ar_allocator_zero_allocate(const ARAllocator* allocator, void** out_ptr, size_t size)
+{
+    AR_ASSERT(allocator && out_ptr);
+
+    *out_ptr = NULL;
+    if(size == 0)
+        return ar_result_success();
+
+    if(!allocator->vtable.zero_allocate)
+        return ar_result_failure(AR_ERROR_UNSUPPORTED_OPERATION);
+
+    return allocator->vtable.zero_allocate(allocator->context, out_ptr, size);
+}
 
 ARResult ar_allocator_reallocate(const ARAllocator* allocator, void** out_ptr, void* old_ptr, size_t new_size);
 
