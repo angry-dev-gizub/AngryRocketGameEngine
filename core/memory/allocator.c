@@ -165,7 +165,19 @@ void* ar_allocator_get_ctx(const ARAllocator* allocator)
     return allocator->context;
 }
 
-ARResult ar_allocator_allocate(const ARAllocator* allocator, void** out_ptr, size_t size);
+ARResult ar_allocator_allocate(const ARAllocator* allocator, void** out_ptr, size_t size)
+{
+    AR_ASSERT(allocator && out_ptr);
+
+    *out_ptr = NULL;
+    if(size == 0)
+        return ar_result_success();
+
+    if(!allocator->vtable.allocate)
+        return ar_result_failure(AR_ERROR_UNSUPPORTED_OPERATION);
+
+    return allocator->vtable.allocate(allocator->context, out_ptr, size);
+}
 
 ARResult ar_allocator_allocate_array(const ARAllocator* allocator, void** out_ptr, size_t item_count, size_t item_size);
 
